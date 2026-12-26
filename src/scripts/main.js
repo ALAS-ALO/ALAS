@@ -484,13 +484,13 @@
   });
 
 
-  /* ---------- Studio projects: one video; every phase button jumps to its moment ---------- */
+  /* ---------- Studio projects: one video; the open phase follows it and every phase button jumps to its moment ---------- */
   document.querySelectorAll('[data-proj]').forEach(function (fig) {
     var v = fig.querySelector('video'), btns = [].slice.call(fig.querySelectorAll('[data-t]')), tag = fig.querySelector('.proj-tag');
-    var name = '/media/' + fig.getAttribute('data-proj'), marks = btns.map(function (b) { return +b.getAttribute('data-t'); }), cur = -1, loaded = false, goal = -1;
+    var name = '/media/' + fig.getAttribute('data-proj'), marks = btns.map(function (b) { return +b.getAttribute('data-t'); }), go = btns.map(function (b) { return +b.getAttribute('data-go'); }), list = fig.querySelector('.proj-steps'), cur = -1, loaded = false, goal = -1;
     function mark(i) {
       if (i === cur) return; cur = i;
-      btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
+      btns.forEach(function (b, j) { b.setAttribute('aria-expanded', String(j === i)); });
       tag.textContent = btns[i].textContent.replace(/^\d+/, '');
     }
     function play() { if (reduce) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
@@ -500,15 +500,25 @@
       var small = v.clientWidth * Math.min(window.devicePixelRatio || 1, 2) <= 1000;
       v.src = name + (small ? '-720' : '') + '.mp4'; v.load();
     }
-    function jump(i) { goal = i; mark(i); load(); if (v.readyState > 0) v.currentTime = marks[i] + .05; }
+    function jump(i) { goal = i; mark(i); load(); if (v.readyState > 0) v.currentTime = go[i]; }
     v.loop = true; v.poster = name + '.jpg'; mark(0);
-    v.addEventListener('loadedmetadata', function () { if (goal >= 0) v.currentTime = marks[goal] + .05; });
+    v.addEventListener('loadedmetadata', function () { if (goal >= 0) v.currentTime = go[goal]; });
     v.addEventListener('seeked', function () { goal = -1; });
-    v.addEventListener('timeupdate', function () {
+    function follow() {
       if (goal >= 0) return; var i = marks.length - 1;
       while (i > 0 && v.currentTime < marks[i]) i--;
       mark(i);
-    });
+    }
+    // frame by frame where the browser allows it, so the phase changes exactly with the picture
+    if (v.requestVideoFrameCallback) (function step() { v.requestVideoFrameCallback(function () { follow(); step(); }); })();
+    else v.addEventListener('timeupdate', follow);
+    // room for the longest description, so the page below never moves
+    function room() {
+      var h = 0, max = 0;
+      btns.forEach(function (b) { h += b.parentNode.offsetHeight - b.nextElementSibling.offsetHeight; max = Math.max(max, b.nextElementSibling.firstElementChild.scrollHeight); });
+      list.style.minHeight = Math.ceil(h + max + parseFloat(getComputedStyle(list).rowGap || 0) * (btns.length - 1)) + 'px';
+    }
+    room(); window.addEventListener('resize', room); if (document.fonts && document.fonts.ready) document.fonts.ready.then(room);
     btns.forEach(function (b, i) { b.addEventListener('click', function () { jump(i); play(); }); });
     if (window.IntersectionObserver) new IntersectionObserver(function (es) {
       if (es[0].isIntersecting) { load(); play(); } else v.pause();

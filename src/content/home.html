@@ -132,11 +132,16 @@
             <figure class="proj" data-proj="proj-vivienda">
               <div class="proj-stage"><video muted playsinline preload="none" aria-hidden="true"></video><span class="proj-tag"></span></div>
               <ol class="proj-steps">
-                <li><button type="button" data-t="0" aria-pressed="true"><span>01</span>Diseño</button></li>
-                <li><button type="button" data-t="8.2" aria-pressed="false"><span>02</span>Modelo BIM</button></li>
-                <li><button type="button" data-t="18.2" aria-pressed="false"><span>03</span>Renders y recorrido</button></li>
-                <li><button type="button" data-t="30.7" aria-pressed="false"><span>04</span>Obra</button></li>
-                <li><button type="button" data-t="47.1" aria-pressed="false"><span>05</span>Estado final</button></li>
+                <li><button type="button" data-t="0" data-go="0" aria-expanded="true" aria-controls="proj-d1"><span>01</span>Diseño</button>
+                  <div class="proj-desc" id="proj-d1"><p>Estudiamos la parcela, la orientación, las vistas y la normativa, y con todo ello planteamos los volúmenes, la distribución y la relación con el entorno. Es el momento de comparar alternativas y decidir contigo cómo será la casa.</p></div></li>
+                <li><button type="button" data-t="9.3" data-go="10.5" aria-expanded="false" aria-controls="proj-d2"><span>02</span>Modelo BIM</button>
+                  <div class="proj-desc" id="proj-d2"><p>Creamos el gemelo digital de la casa, con su información constructiva y sus instalaciones. Permite anticipar su comportamiento y sus costes, simular variables y optimizar los sistemas y el diseño antes de empezar la obra.</p></div></li>
+                <li><button type="button" data-t="16.7" data-go="18.1" aria-expanded="false" aria-controls="proj-d3"><span>03</span>Renders y recorrido</button>
+                  <div class="proj-desc" id="proj-d3"><p>Aplicamos al modelo los materiales, la vegetación y la luz. Recorres la casa en imágenes y vídeo antes de construirla, y ajustamos espacios y acabados cuando los cambios todavía no afectan a la obra.</p></div></li>
+                <li><button type="button" data-t="30.45" data-go="30.75" aria-expanded="false" aria-controls="proj-d4"><span>04</span>Obra</button>
+                  <div class="proj-desc" id="proj-d4"><p>Seguimos la ejecución y comprobamos que lo construido responde al proyecto: estructura, instalaciones, acabados, mediciones y plazos. El modelo sirve de referencia para detectar desviaciones y resolver imprevistos.</p></div></li>
+                <li><button type="button" data-t="46.87" data-go="47.17" aria-expanded="false" aria-controls="proj-d5"><span>05</span>Estado final</button>
+                  <div class="proj-desc" id="proj-d5"><p>La casa terminada, coherente con lo que viste antes de empezar. Documentamos el resultado y te entregamos el modelo actualizado con lo construido, útil para el mantenimiento y para futuras reformas.</p></div></li>
               </ol>
               <figcaption class="tool-note">Proyecto de ejemplo.</figcaption>
             </figure>
