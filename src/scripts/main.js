@@ -484,24 +484,36 @@
   });
 
 
-  /* ---------- Studio projects: one video in chapters (current state, BIM model, renders and walkthrough) ---------- */
+  /* ---------- Studio projects: one video; every phase button jumps to its moment ---------- */
   document.querySelectorAll('[data-proj]').forEach(function (fig) {
-    var v = fig.querySelector('video'), btns = [].slice.call(fig.querySelectorAll('[data-clip]')), tag = fig.querySelector('.proj-tag'), cur = 0, seen = false;
-    function load(i, play) {
-      cur = i; var c = btns[i].getAttribute('data-clip');
+    var v = fig.querySelector('video'), btns = [].slice.call(fig.querySelectorAll('[data-t]')), tag = fig.querySelector('.proj-tag');
+    var name = '/media/' + fig.getAttribute('data-proj'), marks = btns.map(function (b) { return +b.getAttribute('data-t'); }), cur = -1, loaded = false, goal = -1;
+    function mark(i) {
+      if (i === cur) return; cur = i;
       btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
       tag.textContent = btns[i].textContent.replace(/^\d+/, '');
-      v.poster = '/media/' + c + '.jpg';
-      v.innerHTML = '<source src="/media/' + c + '.webm" type="video/webm"><source src="/media/' + c + '.mp4" type="video/mp4">';
-      v.load(); if (play && !reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
     }
-    // each chapter plays once and hands over to the next, as the final single video will
-    v.addEventListener('ended', function () { load((cur + 1) % btns.length, true); });
-    btns.forEach(function (b, i) { b.addEventListener('click', function () { load(i, true); }); });
-    v.poster = '/media/' + btns[0].getAttribute('data-clip') + '.jpg'; tag.textContent = btns[0].textContent.replace(/^\d+/, '');
+    function play() { if (reduce) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    function load() {
+      if (loaded) return; loaded = true;
+      // small screens get the lighter copy
+      var small = v.clientWidth * Math.min(window.devicePixelRatio || 1, 2) <= 1000;
+      v.src = name + (small ? '-720' : '') + '.mp4'; v.load();
+    }
+    function jump(i) { goal = i; mark(i); load(); if (v.readyState > 0) v.currentTime = marks[i] + .05; }
+    v.loop = true; v.poster = name + '.jpg'; mark(0);
+    v.addEventListener('loadedmetadata', function () { if (goal >= 0) v.currentTime = marks[goal] + .05; });
+    v.addEventListener('seeked', function () { goal = -1; });
+    v.addEventListener('timeupdate', function () {
+      if (goal >= 0) return; var i = marks.length - 1;
+      while (i > 0 && v.currentTime < marks[i]) i--;
+      mark(i);
+    });
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { jump(i); play(); }); });
     if (window.IntersectionObserver) new IntersectionObserver(function (es) {
-      if (es[0].isIntersecting) { if (!seen) { seen = true; load(cur, true); } else if (!reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } } else v.pause();
+      if (es[0].isIntersecting) { load(); play(); } else v.pause();
     }, { threshold: .35 }).observe(fig);
+    else { load(); play(); }
   });
   /* ---------- Space: an automated commission, from the web form to the closed project ---------- */
   (function () {
